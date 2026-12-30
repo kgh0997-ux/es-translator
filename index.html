@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>스페인어 실전 번역기</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn: #92400e;
+      --warn-soft: #fef3c7;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --primary: #60a5fa;
+        --primary-soft: rgba(59, 130, 246, 0.2);
+        --accent: #2dd4bf;
+        --accent-soft: rgba(45, 212, 191, 0.16);
+        --danger: #fca5a5;
+        --danger-soft: rgba(239, 68, 68, 0.2);
+        --warn: #fcd34d;
+        --warn-soft: rgba(245, 158, 11, 0.2);
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    }
+
+    .topbar-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .badge.gemini {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14px;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    button:active { opacity: 0.72; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .icon-btn {
+      padding: 7px 10px;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-primary { color: #0f172a; }
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    main {
+      max-width: 540px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .dir-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .dir-btn {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 4px;
+      background: transparent;
+    }
+
+    .dir-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: transparent;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .input-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .input-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .input-actions .btn-primary {
+      flex: 1;
+      padding: 12px;
+      font-size: 15px;
+    }
+
+    .status-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .status-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .status-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .result-text {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .note-block {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .reply-card {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+
+    .reply-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .reply-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .reply-es {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .reply-ko {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 4px 0 0;
+      line-height: 1.4;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .fav-empty {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+
+    .fav-item {
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .fav-item:first-child { border-top: none; padding-top: 2px; }
+
+    .fav-src {
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .fav-tgt {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 3px 0 6px;
+      word-break: break-word;
+    }
+
+    .fav-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 560px) {
+      .modal { border-radius: 20px; padding-bottom: 18px; }
+    }
+
+    .modal h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .row-gap {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>ES⇄KO 번역기</h1>
+        <span id="engineBadge" class="badge">무료·키없음</span>
+      </div>
+      <div class="top-actions">
+        <button id="installBtn" class="btn-sm" hidden>앱 설치</button>
+        <button id="openSettingsBtn" class="icon-btn" aria-label="설정">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="dir-row" role="group" aria-label="번역 방향">
+        <button class="dir-btn active" data-dir="auto">자동 감지</button>
+        <button class="dir-btn" data-dir="es|ko">ES → KO</button>
+        <button class="dir-btn" data-dir="ko|es">KO → ES</button>
+      </div>
+
+      <textarea id="sourceInput" placeholder="스페인어 또는 한국어를 입력하세요..."></textarea>
+
+      <div class="input-meta">
+        <span id="byteCounter">0 byte</span>
+        <span id="detectedDirHint">한글 포함 시 KO→ES 자동 전환</span>
+      </div>
+
+      <div class="input-actions">
+        <button id="clearBtn">지우기</button>
+        <button id="translateBtn" class="btn-primary">번역하기</button>
+      </div>
+    </section>
+
+    <div id="statusBox" class="status-box" hidden></div>
+
+    <section id="resultCard" class="card" hidden>
+      <div class="result-head">
+        <span id="resultPairLabel" class="result-label">번역 결과</span>
+        <span id="resultEngineLabel" class="result-label"></span>
+      </div>
+      <p id="resultText" class="result-text"></p>
+
+      <div class="result-actions">
+        <button id="copyResultBtn" class="btn-sm">📋 복사</button>
+        <button id="speakResultBtn" class="btn-sm">🔊 듣기</button>
+        <button id="swapBtn" class="btn-sm">⇄ 입력창으로</button>
+        <button id="favToggleBtn" class="btn-sm">☆ 즐겨찾기</button>
+      </div>
+
+      <div id="extraContainer"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>즐겨찾기 (<span id="favCount">0</span>)</h2>
+        <button id="clearFavsBtn" class="btn-sm" hidden>전체 삭제</button>
+      </div>
+      <div id="favList">
+        <p class="fav-empty">저장한 표현이 없습니다. 번역 후 ☆ 즐겨찾기를 눌러 모아 두세요.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2>
+        <span id="settingsTitle">설정</span>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="닫기">✕</button>
+      </h2>
+
+      <div class="field">
+        <label for="setEngine">번역 엔진</label>
+        <select id="setEngine">
+          <option value="mymemory">MyMemory (무료 · API 키 불필요)</option>
+          <option value="gemini">Google Gemini (내 API 키 · 뉘앙스/답장 추천)</option>
+        </select>
+      </div>
+
+      <div id="mymemoryFields">
+        <div class="field">
+          <label for="setMmEmail">MyMemory 이메일 (선택)</label>
+          <input id="setMmEmail" type="email" placeholder="예: you@example.com">
+          <div class="field-hint">비워 두어도 하루 5,000자까지 작동합니다. 이메일을 넣으면 무료 한도가 늘어납니다(단일 문장은 500바이트 제한).</div>
+        </div>
+      </div>
+
+      <div id="geminiFields" hidden>
+        <div class="field">
+          <label for="setGeminiKey">Gemini API 키</label>
+          <input id="setGeminiKey" type="password" placeholder="AI Studio에서 발급한 API 키 입력" autocomplete="off">
+          <div class="field-hint">키는 현재 기기 브라우저(localStorage)에만 저장되며 GitHub 코드나 외부 서버로 공유되지 않습니다.</div>
+        </div>
+
+        <div class="field">
+          <label for="setGeminiModel">Gemini 모델명</label>
+          <input id="setGeminiModel" type="text" placeholder="목록 불러오기를 눌러 선택하거나 직접 입력">
+          <div class="row-gap">
+            <button id="loadModelsBtn" type="button" class="btn-sm">모델 목록 불러오기</button>
+          </div>
+          <select id="setGeminiModelSelect" hidden style="margin-top:8px;"></select>
+          <div id="modelStatus" class="field-hint">지원 모델 목록을 직접 불러오므로 구형/중단 모델 오류를 피할 수 있습니다.</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="setEsVoice">스페인어 음성(TTS) 억양</label>
+        <select id="setEsVoice">
+          <option value="es-ES">스페인 (es-ES)</option>
+          <option value="es-MX">멕시코·중남미 (es-MX)</option>
+          <option value="es-US">미국 스페인어 (es-US)</option>
+        </select>
+      </div>
+
+      <button id="saveSettingsBtn" class="btn-primary" style="width:100%; padding:12px;">저장</button>
+
+      <hr class="divider">
+
+      <div class="field" style="margin-bottom:0;">
+        <label>PWA · APK용 앱 아이콘 생성</label>
+        <div class="field-hint">아래 버튼으로 192×192, 512×512 PNG 파일을 저장해 GitHub 저장소에 함께 올리세요.</div>
+        <div class="row-gap">
+          <button id="genIcon192Btn" type="button" class="btn-sm">icon-192.png 저장</button>
+          <button id="genIcon512Btn" type="button" class="btn-sm">icon-512.png 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    (function () {
+      const STORAGE_SETTINGS = 'esko_settings_v1';
+      const STORAGE_FAVS = 'esko_favs_v1';
+
+      const $ = (id) => document.getElementById(id);
+
+      const defaultSettings = {
+        engine: 'mymemory',
+        mmEmail: '',
+        geminiKey: '',
+        geminiModel: '',
+        esVoice: 'es-ES'
+      };
+
+      let settings = loadJson(STORAGE_SETTINGS, defaultSettings);
+      settings = Object.assign({}, defaultSettings, settings);
+      let favs = loadJson(STORAGE_FAVS, []);
+      if (!Array.isArray(favs)) favs = [];
+
+      let currentDir = 'auto';
+      let lastResult = null;
+      let deferredPrompt = null;
+      let toastTimer = null;
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          showToast('저장 공간에 쓸 수 없습니다.');
+        }
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.hidden = true; }, 1800);
+      }
+
+      function setStatus(msg, type) {
+        const box = $('statusBox');
+        if (!msg) {
+          box.hidden = true;
+          box.textContent = '';
+          box.className = 'status-box';
+          return;
+        }
+        box.textContent = msg;
+        box.className = 'status-box ' + (type === 'warn' ? 'status-warn' : 'status-error');
+        box.hidden = false;
+      }
+
+      function updateEngineBadge() {
+        const badge = $('engineBadge');
+        if (settings.engine === 'gemini') {
+          badge.textContent = settings.geminiKey ? 'Gemini' : 'Gemini(키 필요)';
+          badge.classList.add('gemini');
+        } else {
+          badge.textContent = '무료·키없음';
+          badge.classList.remove('gemini');
+        }
+      }
+
+      function getByteLength(str) {
+        try {
+          return new TextEncoder().encode(str).length;
+        } catch (e) {
+          return str.length * 3;
+        }
+      }
+
+      function updateByteCounter() {
+        const text = $('sourceInput').value;
+        const bytes = getByteLength(text);
+        const counter = $('byteCounter');
+        counter.textContent = bytes + ' byte' + (settings.engine === 'mymemory' && bytes > 500 ? ' (무료 500바이트 초과)' : '');
+        counter.style.color = (settings.engine === 'mymemory' && bytes > 500) ? 'var(--danger)' : 'var(--muted)';
+      }
+
+      function resolvePair(text) {
+        if (currentDir !== 'auto') {
+          const [from, to] = currentDir.split('|');
+          return { from, to };
+        }
+        const hasHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(text);
+        return hasHangul ? { from: 'ko', to: 'es' } : { from: 'es', to: 'ko' };
+      }
+
+      async function translateWithMyMemory(text, from, to) {
+        const bytes = getByteLength(text);
+        if (bytes > 500) {
+          throw new Error('MyMemory 무료 API는 한 번에 500바이트(한글 약 160자)까지만 번역됩니다. 문장을 줄이거나 설정에서 Gemini 모드를 사용해 주세요.');
+        }
+        const params = new URLSearchParams({ q: text, langpair: from + '|' + to });
+        if (settings.mmEmail) params.set('de', settings.mmEmail);
+
+        const res = await fetch('https://api.mymemory.translated.net/get?' + params.toString());
+        if (!res.ok) {
+          throw new Error('네트워크 오류 (HTTP ' + res.status + ')');
+        }
+        const data = await res.json();
+        const code = Number(data && data.responseStatus);
+        if (code && code !== 200) {
+          throw new Error(data.responseDetails || '번역 실패 (코드 ' + code + ')');
+        }
+        const translated = (data && data.responseData && data.responseData.translatedText) || '';
+        if (!translated) {
+          throw new Error('번역 결과가 비어 있습니다.');
+        }
+        return {
+          translation: translated,
+          literal: '',
+          typoCheck: '',
+          regionNote: '',
+          replies: [],
+          engineLabel: 'MyMemory'
+        };
+      }
+
+      async function translateWithGemini(text, from, to) {
+        if (!settings.geminiKey) {
+          throw new Error('Gemini API 키가 없습니다. 우측 상단 ⚙️ 설정에서 키를 입력하거나 무료(MyMemory) 모드로 전환하세요.');
+        }
+        if (!settings.geminiModel) {
+          throw new Error('Gemini 모델명이 비어 있습니다. ⚙️ 설정에서 [모델 목록 불러오기]로 모델을 선택해 주세요.');
+        }
+
+        const directionGuide = from === 'es'
+          ? '입력은 스페인어 메신저 문장이다. 자연스러운 한국어로 번역하고, 오타·줄임말·띄어쓰기 교정(예: sino vs si no), 스페인 vs 중남미 표현 차이, 보낼 만한 답장(친근한 반말 tú / 정중한 usted)을 작성하라.'
+          : '입력은 한국어 문장이다. 스페인어 번역(기본: 자연스러운 친근한 표현 tú)을 주고, 지역 차이(스페인 vs 중남미)가 있으면 표시하며, replies에 친근한 반말(tú)과 정중한 표현(usted) 버전을 각각 넣어라.';
+
+        const prompt = [
+          '너는 실전 스페인어-한국어 회화 튜터다.',
+          directionGuide,
+          '반드시 아래 JSON 형식으로만 답하고 다른 설명이나 마크다운을 붙이지 마라:',
+          '{"translation":"핵심 번역문","literal":"어감/직역 메모(없으면 빈 문자열)","typoCheck":"오타·줄임말·띄어쓰기 교정(없으면 빈 문자열)","regionNote":"스페인 vs 중남미 지역 차이 또는 뉘앙스(없으면 빈 문자열)","replies":[{"label":"친근한 표현 (tú)","es":"스페인어 문장","ko":"한국어 뜻/어감"},{"label":"정중한 표현 (usted)","es":"스페인어 문장","ko":"한국어 뜻/어감"}]}',
+          '입력 문장:',
+          text
+        ].join('\n');
+
+        const cleanModel = settings.geminiModel.replace(/^models\//, '');
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+          encodeURIComponent(cleanModel) + ':generateContent?key=' + encodeURIComponent(settings.geminiKey);
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.3,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error((data && data.error && data.error.message) || ('Gemini 오류 (HTTP ' + res.status + ')'));
+        }
+
+        const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        const raw = parts.map((p) => p.text || '').join('').trim();
+        if (!raw) {
+          const reason = (data && data.promptFeedback && data.promptFeedback.blockReason) || '응답이 비어 있습니다.';
+          throw new Error(reason);
+        }
+
+        const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+        try {
+          const parsed = JSON.parse(cleaned);
+          return {
+            translation: String(parsed.translation || raw),
+            literal: String(parsed.literal || ''),
+            typoCheck: String(parsed.typoCheck || ''),
+            regionNote: String(parsed.regionNote || ''),
+            replies: Array.isArray(parsed.replies) ? parsed.replies : [],
+            engineLabel: 'Gemini · ' + cleanModel
+          };
+        } catch (e) {
+          return {
+            translation: raw,
+            literal: '',
+            typoCheck: '',
+            regionNote: '',
+            replies: [],
+            engineLabel: 'Gemini · ' + cleanModel
+          };
+        }
+      }
+
+      async function handleTranslate() {
+        const text = $('sourceInput').value.trim();
+        if (!text) {
+          setStatus('번역할 문장을 입력해 주세요.', 'warn');
+          return;
+        }
+        setStatus('');
+        const btn = $('translateBtn');
+        btn.disabled = true;
+        btn.textContent = '번역 중...';
+
+        try {
+          const { from, to } = resolvePair(text);
+          const out = settings.engine === 'gemini'
+            ? await translateWithGemini(text, from, to)
+            : await translateWithMyMemory(text, from, to);
+
+          lastResult = {
+            from,
+            to,
+            source: text,
+            target: out.translation,
+            note: [out.typoCheck, out.regionNote, out.literal].filter(Boolean).join(' / ')
+          };
+          renderResult(out, from, to);
+        } catch (err) {
+          setStatus(err.message || '번역 중 오류가 발생했습니다.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '번역하기';
+        }
+      }
+
+      function addNoteBlock(parent, title, text) {
+        if (!text) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'note-block';
+        const t = document.createElement('div');
+        t.className = 'note-title';
+        t.textContent = title;
+        const body = document.createElement('div');
+        body.textContent = text;
+        wrap.appendChild(t);
+        wrap.appendChild(body);
+        parent.appendChild(wrap);
+      }
+
+      function renderResult(out, from, to) {
+        $('resultPairLabel').textContent = (from === 'es' ? '스페인어 → 한국어' : '한국어 → 스페인어');
+        $('resultEngineLabel').textContent = out.engineLabel;
+        $('resultText').textContent = out.translation;
+
+        const extra = $('extraContainer');
+        extra.innerHTML = '';
+        addNoteBlock(extra, '오타 · 줄임말 · 띄어쓰기', out.typoCheck);
+        addNoteBlock(extra, '스페인 vs 중남미 · 뉘앙스', out.regionNote);
+        addNoteBlock(extra, '직역 · 어감 메모', out.literal);
+
+        if (out.replies && out.replies.length) {
+          const title = document.createElement('div');
+          title.className = 'note-title';
+          title.style.marginTop = '14px';
+          title.textContent = from === 'es' ? '추천 답장' : '표현별 스페인어';
+          extra.appendChild(title);
+
+          out.replies.forEach((r) => {
+            if (!r || !r.es) return;
+            const card = document.createElement('div');
+            card.className = 'reply-card';
+
+            const top = document.createElement('div');
+            top.className = 'reply-top';
+            const lbl = document.createElement('span');
+            lbl.className = 'reply-label';
+            lbl.textContent = String(r.label || '추천');
+
+            const btns = document.createElement('div');
+            btns.style.display = 'flex';
+            btns.style.gap = '4px';
+
+            const speak = document.createElement('button');
+            speak.className = 'btn-sm';
+            speak.textContent = '🔊';
+            speak.addEventListener('click', () => speakText(String(r.es), 'es'));
+
+            const copy = document.createElement('button');
+            copy.className = 'btn-sm';
+            copy.textContent = '복사';
+            copy.addEventListener('click', () => copyText(String(r.es)));
+
+            btns.appendChild(speak);
+            btns.appendChild(copy);
+            top.appendChild(lbl);
+            top.appendChild(btns);
+
+            const esP = document.createElement('p');
+            esP.className = 'reply-es';
+            esP.textContent = String(r.es);
+
+            card.appendChild(top);
+            card.appendChild(esP);
+
+            if (r.ko) {
+              const koP = document.createElement('p');
+              koP.className = 'reply-ko';
+              koP.textContent = String(r.ko);
+              card.appendChild(koP);
+            }
+            extra.appendChild(card);
+          });
+        }
+
+        $('resultCard').hidden = false;
+        syncFavButton();
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('복사되었습니다');
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('복사되었습니다');
+          } catch (err) {
+            showToast('복사 실패 — 직접 길게 눌러 복사하세요.');
+          }
+          ta.remove();
+        }
+      }
+
+      function speakText(text, lang) {
+        if (!('speechSynthesis' in window)) {
+          showToast('이 기기 브라우저는 음성 읽기를 지원하지 않습니다.');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang === 'es' ? settings.esVoice : 'ko-KR';
+        window.speechSynthesis.speak(utter);
+      }
+
+      function favKey(item) {
+        return item.from + '|' + item.to + '|' + item.source + '|' + item.target;
+      }
+
+      function syncFavButton() {
+        const btn = $('favToggleBtn');
+        if (!lastResult) return;
+        const exists = favs.some((f) => favKey(f) === favKey(lastResult));
+        btn.textContent = exists ? '★ 저장됨' : '☆ 즐겨찾기';
+      }
+
+      function toggleFav() {
+        if (!lastResult) return;
+        const key = favKey(lastResult);
+        const idx = favs.findIndex((f) => favKey(f) === key);
+        if (idx >= 0) {
+          favs.splice(idx, 1);
+          showToast('즐겨찾기에서 삭제됨');
+        } else {
+          favs.unshift(Object.assign({ id: Date.now() }, lastResult));
+          if (favs.length > 100) favs = favs.slice(0, 100);
+          showToast('즐겨찾기에 저장됨');
+        }
+        saveJson(STORAGE_FAVS, favs);
+        syncFavButton();
+        renderFavs();
+      }
+
+      function renderFavs() {
+        $('favCount').textContent = String(favs.length);
+        $('clearFavsBtn').hidden = favs.length === 0;
+        const list = $('favList');
+        list.innerHTML = '';
+
+        if (!favs.length) {
+          const p = document.createElement('p');
+          p.className = 'fav-empty';
+          p.textContent = '저장한 표현이 없습니다. 번역 후 ☆ 즐겨찾기를 눌러 모아 두세요.';
+          list.appendChild(p);
+          return;
+        }
+
+        favs.forEach((item, index) => {
+          const row = document.createElement('div');
+          row.className = 'fav-item';
+
+          const src = document.createElement('div');
+          src.className = 'fav-src';
+          src.textContent = '[' + item.from.toUpperCase() + '→' + item.to.toUpperCase() + '] ' + item.source;
+
+          const tgt = document.createElement('div');
+          tgt.className = 'fav-tgt';
+          tgt.textContent = item.target;
+
+          const btns = document.createElement('div');
+          btns.className = 'fav-btns';
+
+          const loadBtn = document.createElement('button');
+          loadBtn.className = 'btn-sm';
+          loadBtn.textContent = '불러오기';
+          loadBtn.addEventListener('click', () => {
+            $('sourceInput').value = item.source;
+            updateByteCounter();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'btn-sm';
+          copyBtn.textContent = '복사';
+          copyBtn.addEventListener('click', () => copyText(item.target));
+
+          const spkBtn = document.createElement('button');
+          spkBtn.className = 'btn-sm';
+          spkBtn.textContent = '🔊';
+          spkBtn.addEventListener('click', () => speakText(item.target, item.to));
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn-sm';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => {
+            favs.splice(index, 1);
+            saveJson(STORAGE_FAVS, favs);
+            syncFavButton();
+            renderFavs();
+          });
+
+          btns.appendChild(loadBtn);
+          btns.appendChild(copyBtn);
+          btns.appendChild(spkBtn);
+          btns.appendChild(delBtn);
+
+          row.appendChild(src);
+          row.appendChild(tgt);
+          row.appendChild(btns);
+          list.appendChild(row);
+        });
+      }
+
+      function openSettings() {
+        $('setEngine').value = settings.engine;
+        $('setMmEmail').value = settings.mmEmail;
+        $('setGeminiKey').value = settings.geminiKey;
+        $('setGeminiModel').value = settings.geminiModel;
+        $('setEsVoice').value = settings.esVoice;
+        toggleEngineFields();
+        $('settingsModal').hidden = false;
+      }
+
+      function closeSettings() {
+        $('settingsModal').hidden = true;
+      }
+
+      function toggleEngineFields() {
+        const isGemini = $('setEngine').value === 'gemini';
+        $('mymemoryFields').hidden = isGemini;
+        $('geminiFields').hidden = !isGemini;
+      }
+
+      async function loadGeminiModels() {
+        const key = $('setGeminiKey').value.trim();
+        const status = $('modelStatus');
+        if (!key) {
+          status.textContent = '먼저 Gemini API 키를 입력해 주세요.';
+          status.style.color = 'var(--danger)';
+          return;
+        }
+        status.textContent = '모델 목록 불러오는 중...';
+        status.style.color = 'var(--muted)';
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error((data && data.error && data.error.message) || ('HTTP ' + res.status));
+          }
+          const models = (data.models || [])
+            .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map((m) => ({
+              id: String(m.name || '').replace(/^models\//, ''),
+              label: m.displayName || m.name
+            }))
+            .filter((m) => m.id);
+
+          if (!models.length) {
+            throw new Error('사용 가능한 텍스트 생성 모델이 없습니다.');
+          }
+          const sel = $('setGeminiModelSelect');
+          sel.innerHTML = '';
+          models.forEach((m) => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = m.label + ' (' + m.id + ')';
+            sel.appendChild(opt);
+          });
+          sel.hidden = false;
+
+          const cur = $('setGeminiModel').value.trim();
+          if (cur && models.some((m) => m.id === cur)) {
+            sel.value = cur;
+          } else {
+            const flash = models.find((m) => m.id.toLowerCase().includes('flash'));
+            const picked = flash ? flash.id : models[0].id;
+            sel.value = picked;
+            $('setGeminiModel').value = picked;
+          }
+          status.textContent = models.length + '개 모델 불러오기 완료. 선택 후 [저장]을 누르세요.';
+          status.style.color = 'var(--accent)';
+        } catch (err) {
+          status.textContent = '불러오기 실패: ' + err.message;
+          status.style.color = 'var(--danger)';
+        }
+      }
+
+      function saveSettings() {
+        settings = {
+          engine: $('setEngine').value,
+          mmEmail: $('setMmEmail').value.trim(),
+          geminiKey: $('setGeminiKey').value.trim(),
+          geminiModel: $('setGeminiModel').value.trim(),
+          esVoice: $('setEsVoice').value
+        };
+        saveJson(STORAGE_SETTINGS, settings);
+        updateEngineBadge();
+        updateByteCounter();
+        closeSettings();
+        showToast('설정이 저장되었습니다');
+      }
+
+      function downloadIcon(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#1d4ed8');
+        grad.addColorStop(1, '#0f766e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 ' + Math.round(size * 0.23) + 'px system-ui, -apple-system, sans-serif';
+        ctx.fillText('ES⇄한', size / 2, size * 0.45);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = '600 ' + Math.round(size * 0.11) + 'px system-ui, -apple-system, sans-serif';
+        ctx.fillText('번역기', size / 2, size * 0.67);
+
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'icon-' + size + '.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          showToast('icon-' + size + '.png 저장됨');
+        }, 'image/png');
+      }
+
+      // Event bindings
+      document.querySelectorAll('.dir-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dir-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentDir = btn.dataset.dir;
+        });
+      });
+
+      $('sourceInput').addEventListener('input', updateByteCounter);
+      $('sourceInput').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') handleTranslate();
+      });
+
+      $('clearBtn').addEventListener('click', () => {
+        $('sourceInput').value = '';
+        updateByteCounter();
+        setStatus('');
+        $('sourceInput').focus();
+      });
+
+      $('translateBtn').addEventListener('click', handleTranslate);
+      $('copyResultBtn').addEventListener('click', () => {
+        if (lastResult) copyText(lastResult.target);
+      });
+      $('speakResultBtn').addEventListener('click', () => {
+        if (lastResult) speakText(lastResult.target, lastResult.to);
+      });
+      $('swapBtn').addEventListener('click', () => {
+        if (!lastResult) return;
+        $('sourceInput').value = lastResult.target;
+        updateByteCounter();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      $('favToggleBtn').addEventListener('click', toggleFav);
+
+      $('clearFavsBtn').addEventListener('click', () => {
+        if (!favs.length) return;
+        if (!confirm('즐겨찾기를 모두 삭제할까요?')) return;
+        favs = [];
+        saveJson(STORAGE_FAVS, favs);
+        syncFavButton();
+        renderFavs();
+      });
+
+      $('openSettingsBtn').addEventListener('click', openSettings);
+      $('closeSettingsBtn').addEventListener('click', closeSettings);
+      $('settingsModal').addEventListener('click', (e) => {
+        if (e.target === $('settingsModal')) closeSettings();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !$('settingsModal').hidden) closeSettings();
+      });
+
+      $('setEngine').addEventListener('change', toggleEngineFields);
+      $('loadModelsBtn').addEventListener('click', loadGeminiModels);
+      $('setGeminiModelSelect').addEventListener('change', (e) => {
+        $('setGeminiModel').value = e.target.value;
+      });
+      $('saveSettingsBtn').addEventListener('click', saveSettings);
+      $('genIcon192Btn').addEventListener('click', () => downloadIcon(192));
+      $('genIcon512Btn').addEventListener('click', () => downloadIcon(512));
+
+      // PWA install prompt & Service Worker
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        $('installBtn').hidden = false;
+      });
+
+      $('installBtn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        $('installBtn').hidden = true;
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      updateEngineBadge();
+      updateByteCounter();
+      renderFavs();
+    })();
+  </script>
+</body>
+</html>
